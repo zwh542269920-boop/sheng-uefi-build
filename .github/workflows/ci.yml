@@ -551,3 +551,4 @@ jobs:
           path: |
             winuefi/AcpiTables/*.aml
             out_uefi/*
+# ci trigger
