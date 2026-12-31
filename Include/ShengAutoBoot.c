@@ -1128,8 +1128,8 @@ ShengDetectHwTelemetry (OUT SHENG_HW_TELEMETRY *Out)
               UINT64 Bytes = (F - S + 1ULL) * (UINT64)SHARKY_GPT_SECTOR_SIZE;
               if (ShengGptNameEqAscii (E + 56U, "win11")) {
                 Out->Win11Bytes = Bytes;
-              } else if (ShengGptNameEqAscii (E + 56U, "macos")) {
-                /* Dedicated macOS partition (macOS + HyperOS dual boot): ShengUfs prefers it over "userdata". */
+              } else if (ShengGptNameEqAscii (E + 56U, "macos") || ShengGptNameEqAscii (E + 56U, "unixnu")) {
+                /* Dedicated macOS partition (macOS + HyperOS dual boot, or UniXNU's "unixnu" root). */
                 Out->MacOsPartBytes = Bytes;
               } else if (ShengGptNameEqAscii (E + 56U, "userdata")) {
                 Out->UserdataBytes = Bytes;
@@ -2637,7 +2637,7 @@ ShengTryBootFromAllFs (VOID)
    * macOS + HyperOS dual boot: macOS lives on its dedicated "macos" partition (SHNGROOT there),
    * userdata stays HyperOS's, and boot_a is the single-slot composite (HyperOS kernel +
    * BootShim.Dualboot + UEFI), so AndroidDec == SharkySwitchWarmDualboot and both cards stay. */
-  if (Hw.UserdataHasMacOsRoot || (HasMacOs && AndroidDec != SharkySwitchWarmDualboot)) {
+  if (Hw.UserdataHasMacOsRoot || (HasMacOs && AndroidDec == SharkySwitchNoAction)) {
     HasAndroid = FALSE;
   }
 
