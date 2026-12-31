@@ -192,6 +192,41 @@ _CopyFwd:
     b.ne    _CopyFwd
 
 _Entry:
+    /* Publish optional embedded UNXNFAT1 payload right after SILICIUM_UEFI.fd
+       into the 24-byte mailbox at 0xA70FF000 (inside FD Reserved). */
+    ldr     x12, =0xA70FF000
+    mov     x13, xzr
+    str     x13, [x12]
+    str     x13, [x12, #8]
+    str     x13, [x12, #16]
+    adr     x4, _Head
+    ldr     x5, _KernelSize
+    add     x4, x4, x5
+    ldr     x5, _StackSize
+    add     x4, x4, x5
+    ldr     x14, [x4]
+    ldr     x15, =0x315441464E584E55
+    cmp     x14, x15
+    b.ne    _NoEmbeddedRd
+    ldr     w16, [x4, #20]
+    cbz     w16, _NoEmbeddedRd
+    cmp     w16, #1024
+    b.hi    _NoEmbeddedRd
+    sub     w16, w16, #1
+    add     x14, x4, #24
+    add     x14, x14, x16, lsl #3
+    ldr     w15, [x14]
+    ldr     w16, [x14, #4]
+    add     x15, x15, x16
+    add     x15, x15, #4095
+    bic     x15, x15, #4095
+    ldr     x14, =0x314B44524E584E55
+    str     x14, [x12]
+    str     x4, [x12, #8]
+    str     x15, [x12, #16]
+_NoEmbeddedRd:
+    dc      cvac, x12
+    dsb     sy
     /* Clean D-cache across [FD_BASE, FD_BASE + FD_SIZE) and invalidate I-cache (Cortex-X3 safe) */
     ldr     x5, _StackBase
     ldr     x7, _StackSize
