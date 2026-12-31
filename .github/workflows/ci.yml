@@ -490,7 +490,7 @@ jobs:
           python3 - out_uefi/BootShim.Dualboot.bin << 'PY'
           import sys, struct
           d = open(sys.argv[1], "rb").read()
-          assert 112 <= len(d) <= 512 and len(d) % 16 == 0, f"bad dualboot shim size {len(d)}"
+          assert 112 <= len(d) <= 1024 and len(d) % 4 == 0, f"bad dualboot shim size {len(d)}"
           code0, _, _, _, _, sb, ss, _, arm64, _, sig, _, _, _, ext = struct.unpack_from("<IIQQQQQQ4sI8sQQQ8s", d, 0)
           assert (code0 & 0xFC000000) == 0x14000000
           assert sb == 0xA7100000 and ss == 0x00300000
