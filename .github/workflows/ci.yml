@@ -68,7 +68,7 @@ jobs:
               if p.is_file():
                   out = []
                   for l in p.read_text().splitlines():
-                      if "UniXNUPkg" in l or "ShengBootMemoryDxe" in l:
+                      if ("UniXNUPkg" in l and "UniXNURamDiskDxe" not in l) or "ShengBootMemoryDxe" in l:
                           continue
                       l = l.replace("Binaries/sheng/MdeModulePkg/", "MdeModulePkg/")
                       if rel in ("Include/APRIORI.inc", "Include/RAW.inc") and "Binaries/sheng/" in l:
@@ -77,6 +77,18 @@ jobs:
                   p.write_text("\n".join(out) + "\n")
           assert "DarwinBootPkg/Driver/DarwinBoot.inf" in (pkg / "sheng.dsc").read_text(), "DarwinBoot missing from sheng.dsc!"
           assert "DarwinBootPkg/Driver/DarwinBoot.inf" in (pkg / "Include/DXE.inc").read_text(), "DarwinBoot missing from DXE.inc!"
+          rd_inf = pkg / "UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf"
+          assert rd_inf.is_file(), "UniXNURamDiskDxe.inf missing from third-party UniXNUPkg"
+          assert "UniXNURamDiskDxe" in (pkg / "sheng.dsc").read_text(), "UniXNURamDiskDxe missing from sheng.dsc!"
+          assert "UniXNURamDiskDxe" in (pkg / "Include/DXE.inc").read_text(), "UniXNURamDiskDxe missing from DXE.inc!"
+          for extra in ["UniXNUPkg/UniXNUPkg.dec"]:
+              if extra not in (pkg / "sheng.dsc").read_text():
+                  t = (pkg / "sheng.dsc").read_text()
+                  if "[Packages]" in t:
+                      t = t.replace("[Packages]", "[Packages]\n  " + extra, 1)
+                  else:
+                      t += "\n[Packages]\n  " + extra + "\n"
+                  (pkg / "sheng.dsc").write_text(t)
 
           # 3. Wire AcpiTableDxe + AcpiPlatformDxe + ShengWinAcpiTables + Open-Source UFS + Deferred Windows PCIe0 Prep into sheng.fdf
           shutil.copy2("winuefi/Include/BootResetCore.h", pkg / "Include/BootResetCore.h")
