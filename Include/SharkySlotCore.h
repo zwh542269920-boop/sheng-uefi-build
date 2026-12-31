@@ -454,6 +454,12 @@ SharkyClassifyBootImage (const sharky_u8 *HdrPage0, const sharky_u8 *KernelPage1
   if (KernelSize > 0u && KernelPage1 != NULL && SharkyKernelPageIsDualboot (KernelPage1)) {
     return SharkyBootImgDualboot;
   }
+  /* UniXNU embedded-payload UEFI images are gzip(BootShim + FD + UNXNFAT1 payload), so the
+   * kernel field (page 1) starts with the gzip magic: classify them as UEFI no matter the size. */
+  if (KernelSize > 0u && KernelPage1 != NULL &&
+      KernelPage1[0] == 0x1fu && KernelPage1[1] == 0x8bu && KernelPage1[2] == 0x08u) {
+    return SharkyBootImgUefi;
+  }
   if (KernelSize > 0u && KernelSize < SHARKY_UEFI_MAX_KERNEL_SIZE && RamdiskSize == 0u) {
     return SharkyBootImgUefi;
   }
