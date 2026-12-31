@@ -2793,6 +2793,8 @@ ShengTryBootFromAllFs (VOID)
     for (;;) { gBS->Stall (1000000); }
   }
   if (Chosen->Action == SharkyActionMacOs) {
+    /* Keep the active UEFI slot bootable (tries_remaining=7 / successful=1) before handing off to XNU. */
+    ShengRefreshActiveSlotABootAttrs ();
     ShengBootMacOs (Chosen->FsHandle, Chosen->FsIndex, MacOsEntry, UfsCount, BlkCount);
     if (MacOsEntry != NULL) { FreePool (MacOsEntry); }
     if (Handles != NULL) { FreePool (Handles); }
